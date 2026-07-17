@@ -1,20 +1,32 @@
 pipeline {
     agent any
 
-    tools {
-        maven 'Maven'
-    }
-
     stages {
-        stage('Checkout') {
+
+        stage('Clone') {
             steps {
-                checkout scm
+                git branch: 'master',
+                    credentialsId: 'GitHub PAT',
+                    url: 'https://github.com/aashyn19/amazon-otp-service.git'
             }
         }
 
         stage('Build') {
             steps {
                 bat 'mvn clean package'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t amazon-otp-service .'
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                bat 'docker rm -f amazon-otp-container || exit 0'
+                bat 'docker run -d -p 8081:8081 --name amazon-otp-container amazon-otp-service'
             }
         }
     }
