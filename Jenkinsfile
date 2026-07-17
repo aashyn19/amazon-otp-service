@@ -26,7 +26,7 @@ pipeline {
         stage('Run Docker Container') {
             steps {
                 bat 'docker rm -f amazon-otp-container || exit 0'
-                bat 'docker run -d -p 8081:8081 --name amazon-otp-container amazon-otp-service'
+                bat 'docker run -d -p 8081:8080 --name amazon-otp-container amazon-otp-service'
             }
         }
     }
